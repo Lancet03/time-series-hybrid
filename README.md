@@ -4,6 +4,10 @@
 трёх замороженных фундаментальных моделей и гибридов статистическая модель + FM.
 Соседний репозиторий для установки, запуска и тестирования не требуется.
 
+Для управляемых экспериментов с трендом, сезонностью, авторегрессией и шумом см.
+[генератор и протокол](docs/SYNTHETIC.md), [интерактивный ноутбук](notebooks/03_synthetic.ipynb)
+и [результаты десяти сценариев](reports/synthetic_study/REPORT.md).
+
 ## Модели
 
 Каждая модель находится в собственном файле `src/tshybrid/models/`:
@@ -12,6 +16,7 @@
 |---|---|---|
 | AR | [ar.py](src/tshybrid/models/ar.py) | NumPy-регрессия |
 | ARIMA | [arima.py](src/tshybrid/models/arima.py) | statsmodels |
+| Seasonal Naive | [seasonal_naive.py](src/tshybrid/models/seasonal_naive.py) | Повтор последнего периода и сезонные разности |
 | DLinear | [dlinear.py](src/tshybrid/models/dlinear.py) | Перенесённая нейронная сеть |
 | TSMixer | [tsmixer.py](src/tshybrid/models/tsmixer.py) | Перенесённая нейронная сеть |
 | ModernTCN | [moderntcn.py](src/tshybrid/models/moderntcn.py) | Перенесённая нейронная сеть |

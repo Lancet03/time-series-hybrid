@@ -1,0 +1,70 @@
+extends: foundation_latest_ettm1.yaml
+name: Controlled synthetic series
+purpose: pilot
+device: auto
+output: ../outputs/synthetic
+evaluation:
+  batch_size: 10
+  val_stride: 96
+  test_stride: 96
+
+# Matched random inputs across datasets. Each column is a realization.
+datasets:
+- &base
+  name: white
+  frequency: 15min
+  seasonality: 96
+  split: [0.6, 0.2, 0.2]
+  synthetic: {<<: &common {length: 4800, replicates: 8, seed: 42}, noise: &noise {sd: 1}}
+- <<: *base
+  name: linear
+  synthetic: {<<: *common, trend: &trend {rate: 0.5}}
+- <<: *base
+  name: sine
+  synthetic: {<<: *common, seasons: [&daily {period: 96, amplitude: 3}]}
+- <<: *base
+  name: linear_noise
+  synthetic: {<<: *common, trend: *trend, noise: *noise}
+- <<: *base
+  name: sine_noise
+  synthetic: {<<: *common, seasons: [*daily], noise: *noise}
+- <<: *base
+  name: linear_sine
+  synthetic: {<<: *common, trend: *trend, seasons: [*daily]}
+- <<: *base
+  name: linear_sine_noise
+  synthetic: {<<: *common, trend: *trend, seasons: [*daily], noise: *noise}
+- <<: *base
+  name: ar1
+  synthetic: {<<: *common, structure: &ar {kind: ar1, rho: 0.9, sd: 1}}
+- <<: *base
+  name: linear_sine_ar_noise
+  synthetic: {<<: *common, trend: *trend, seasons: [*daily], structure: *ar, noise: *noise}
+- <<: *base
+  name: daily_weekly
+  synthetic:
+    <<: *common
+    trend: *trend
+    seasons: [*daily, {period: 672, amplitude: 2}]
+    noise: *noise
+
+models:
+- id: arima
+  type: arima
+  # Avoid singular stationary initialization on noiseless sinusoids.
+  params: {fit_prefix: 128, workers: 4, maxiter: 100, initialization: approximate_diffuse}
+  candidates: [{order: [2, 1, 0]}, {order: [2, 0, 0]}]
+- {id: seasonal_naive, type: seasonal_naive}
+- id: dlinear
+  type: dlinear
+  params: {epochs: 20, lr: 0.001, batch_size: 128}
+- id: chronos2
+  type: chronos2
+  params: {checkpoint: amazon/chronos-2, revision: main, batch_size: 16}
+- id: timesfm3
+  type: timesfm3
+  params: {checkpoint: google/timesfm-3.0-pytorch, revision: main, batch_size: 16}
+- {id: arima_chronos2, type: hybrid, base: arima, residual: chronos2}
+- {id: seasonal_chronos2, type: hybrid, base: seasonal_naive, residual: chronos2}
+- {id: seasonal_timesfm3, type: hybrid, base: seasonal_naive, residual: timesfm3}
+- {id: arima_timesfm3, type: hybrid, base: arima, residual: timesfm3}

@@ -8,6 +8,7 @@ from .itransformer import InverseTransformer, ITransformerModel
 from .moderntcn import ModernTCN, ModernTCNModel
 from .moirai import Moirai
 from .patchtst import PatchTST, PatchTSTModel
+from .seasonal_naive import SeasonalNaive
 from .timesfm import TimesFM
 from .timesfm3 import TimesFM3
 from .tsmixer import TSMixer, TSMixerModel
@@ -29,7 +30,7 @@ NEURAL_ADAPTERS = {
     "itransformer": ITransformerModel,
 }
 
-STATISTICAL_MODELS = {"ar": AR, "arima": ARIMA}
+STATISTICAL_MODELS = {"ar": AR, "arima": ARIMA, "seasonal_naive": SeasonalNaive}
 FOUNDATION_MODELS = {"chronos": Chronos, "chronos2": Chronos2,
                      "timesfm": TimesFM, "timesfm3": TimesFM3, "moirai": Moirai}
 MODEL_TYPES = {*STATISTICAL_MODELS, *NEURAL_MODELS, *FOUNDATION_MODELS, "hybrid"}

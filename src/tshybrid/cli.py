@@ -61,6 +61,9 @@ def main(argv=None):
     prepare.add_argument("--source", type=Path)
     prepare.add_argument("--destination", type=Path, default=Path("data"))
     prepare.add_argument("--datasets", nargs="+", choices=DATA_FILES, default=["ETTm1", "Weather", "ECL"])
+    generate = sub.add_parser("generate", help="Export synthetic data and separate true components")
+    generate.add_argument("config", type=Path)
+    generate.add_argument("--output", type=Path, required=True)
     inspect = sub.add_parser("inspect", help="Validate config and display data splits without loading models")
     inspect.add_argument("config", type=Path)
     execute = sub.add_parser("run")
@@ -84,11 +87,19 @@ def main(argv=None):
         truststore.inject_into_ssl()
     if args.command == "prepare-data":
         prepare_data(args.source, args.destination, args.datasets)
-    elif args.command == "inspect":
+    elif args.command in {"inspect", "generate"}:
         config = read_config(args.config)
         validate_config(config)
+        destination = None
+        if args.command == "generate":
+            if not all("synthetic" in d for d in config["datasets"]):
+                parser.error("generate requires synthetic datasets")
+            destination = args.output.resolve()
+            destination.mkdir(parents=True, exist_ok=False)
+        datasets = []
         for spec in config["datasets"]:
-            data = load_dataset(spec, args.config.resolve().parent)
+            data = load_dataset(spec, args.config.resolve().parent, export_dir=destination)
+            datasets.append(data.manifest)
             print(f"{data.name}: shape={data.values.shape}, train=[0,{data.train_end}), "
                   f"val=[{data.train_end},{data.val_end}), test=[{data.val_end},{len(data.values)})")
             for horizon in config["horizons"]:
@@ -97,6 +108,8 @@ def main(argv=None):
                                        settings.get("test_stride", 1), settings.get("test_limit"),
                                        config.get("protocol") == "hn_mvts_code")
                 print(f"  H={horizon}: test origins={len(origins)}, first={origins[0]}, last={origins[-1]}")
+        if destination:
+            write_json(destination / "manifest.json", {"datasets": datasets})
     elif args.command == "run":
         _, success = run(args.config, args.models, args.datasets)
         if not success:

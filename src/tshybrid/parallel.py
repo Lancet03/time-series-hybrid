@@ -59,7 +59,8 @@ def prepare(config_path, output, dataset="ETTm1", root=None):
         cfg = copy.deepcopy(config)
         cfg["datasets"] = copy.deepcopy(datasets)
         for spec in cfg["datasets"]:
-            spec["path"] = str((config_path.parent / spec["path"]).resolve())
+            if "path" in spec:
+                spec["path"] = str((config_path.parent / spec["path"]).resolve())
         cfg["models"] = [copy.deepcopy(specs[name])]
         cfg["output"] = str(output / "runs" / name)
         cfg["cache"] = str((config_path.parent / config.get("cache", "../.cache/huggingface")).resolve())

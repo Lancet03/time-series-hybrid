@@ -63,9 +63,26 @@ class SeriesData:
     manifest: dict
 
 
-def load_dataset(spec, config_dir):
-    path = (Path(config_dir) / spec["path"]).resolve()
-    if path.suffix == ".npy":
+def load_dataset(spec, config_dir, export_dir=None):
+    path = None if "synthetic" in spec else (Path(config_dir) / spec["path"]).resolve()
+    if "synthetic" in spec:
+        from .synthetic import generate
+        if "path" in spec:
+            raise ValueError("Choose either synthetic or path as dataset source")
+        settings = spec["synthetic"]
+        noise = settings.get("noise") or {}
+        if "snr_db" in noise:
+            steps = min(settings["length"], spec.get("take_n") or settings["length"])
+            if noise.get("reference_steps", 0) > int(steps * spec["split"][0]):
+                raise ValueError("SNR reference_steps must lie within train")
+        raw, components = generate(**settings)
+        channels = [str(i) for i in range(raw.shape[1])]
+        if export_dir is not None:
+            export_dir.mkdir(parents=True, exist_ok=True)
+            path = export_dir / (spec["name"] + ".npy")
+            np.save(path, raw)
+            np.savez_compressed(path.with_suffix(".npz"), **components)
+    elif path.suffix == ".npy":
         raw = np.load(path, mmap_mode="r", allow_pickle=False)
         if raw.ndim != 2:
             raise ValueError(f"Expected [time, channels]: {path}")
@@ -108,7 +125,7 @@ def load_dataset(spec, config_dir):
     mase = np.abs(raw[seasonality:train_end] - raw[:train_end-seasonality]).mean(axis=0)
     mase = np.where(mase > 1e-12, mase, np.nan)
     values = ((raw - mean) / scale).astype(np.float32)
-    manifest = {**spec, "resolved_path": str(path), "sha256": file_hash(path),
+    manifest = {**spec, "resolved_path": str(path) if path else None, "sha256": file_hash(path) if path else None,
                 "original_shape": original_shape, "used_shape": list(raw.shape), "channel_names": channels,
                 "train_end": train_end, "val_end": val_end, "test_end": len(raw),
                 "mean": mean.tolist(), "scale": scale.tolist(),

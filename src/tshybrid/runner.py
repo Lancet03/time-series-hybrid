@@ -99,8 +99,14 @@ def validate_config(config):
                     raise ValueError(f"Hybrid {key} must refer to a preceding model")
             if known[spec["residual"]]["type"] not in FOUNDATION_MODELS:
                 raise ValueError("Hybrid residual must be a frozen foundation model")
-            if known[spec["base"]]["type"] not in {"ar", "arima"}:
-                raise ValueError("Hybrid base must implement causal residuals: AR or ARIMA")
+            base_type = known[spec["base"]]["type"]
+            if base_type not in STATISTICAL_MODELS:
+                raise ValueError("Hybrid base must implement causal residuals")
+            if base_type == "seasonal_naive":
+                for dataset in config["datasets"]:
+                    period = dataset["seasonality"]
+                    if period >= config["context"] or max(config["horizons"]) > period:
+                        raise ValueError("Seasonal hybrid needs horizon <= period < context")
             if any(len(known[spec[key]].get("seeds", [0])) != 1 for key in ("base", "residual")):
                 raise ValueError("Hybrid dependencies must specify one unambiguous seed")
         if not spec.get("seeds", [0]):
@@ -152,6 +158,8 @@ def environment():
 def make_model(spec, params, data, context, horizon, seed, device, cache_dir, cache, selected):
     kind = spec["type"]
     if kind in STATISTICAL_MODELS:
+        if kind == "seasonal_naive":
+            return STATISTICAL_MODELS[kind](period=data.seasonality, **params)
         return STATISTICAL_MODELS[kind](**params)
     if kind in NEURAL_ADAPTERS:
         return NEURAL_ADAPTERS[kind](context, horizon, len(data.channels), seed=seed, device=device, **params)
@@ -165,7 +173,10 @@ def make_model(spec, params, data, context, horizon, seed, device, cache_dir, ca
         missing = [spec[key] for key in ("base", "residual") if spec[key] not in selected]
         if missing:
             raise ValueError(f"Hybrid dependencies failed or were not run: {missing}")
-        return Hybrid(selected[spec["base"]], selected[spec["residual"]], **params)
+        base = selected[spec["base"]]
+        if isinstance(base, STATISTICAL_MODELS["seasonal_naive"]):
+            params = {"warmup": base.period, **params}
+        return Hybrid(base, selected[spec["residual"]], **params)
     raise ValueError(f"Unknown model type {kind}")
 
 
@@ -228,7 +239,7 @@ def run(config_path, model_ids=None, dataset_names=None):
     all_metrics, selections, failures, cache = [], [], [], {}
     try:
         for dataset_spec in config["datasets"]:
-            data = load_dataset(dataset_spec, root)
+            data = load_dataset(dataset_spec, root, export_dir=run_dir / "inputs")
             manifest["datasets"].append(data.manifest)
             for horizon in config["horizons"]:
                 val_origins = make_origins(data.train_end, data.val_end, context, horizon,
