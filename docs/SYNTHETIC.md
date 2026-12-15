@@ -34,7 +34,7 @@
 
 ## Исследование остатков на CPU
 
-[Скрипт](../scripts/cpu_residuals.py) запускается независимо от YAML и весов FM. Факторы заданы в `SCENARIOS`. При повторном запуске он обновляет локальные архивы и две CSV в Git.
+[Скрипт](../scripts/cpu_residuals.py) запускается независимо от YAML и весов FM. Факторы заданы в `SCENARIOS` в [общем модуле расчётов](../src/tshybrid/residual_analysis.py). [Ноутбук 04](../notebooks/04_residual_analysis.ipynb) позволяет менять параметры одного ряда и разбирать сохранённые реализации без перезаписи файлов. При повторном запуске он обновляет локальные архивы и две CSV в Git.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/cpu_residuals.py

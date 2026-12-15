@@ -13,6 +13,7 @@
 | Модуль | Назначение |
 |---|---|
 | `cli.py` | prepare-data, generate, inspect, run, report, combine, lock-models, prefetch |
+| [residual_analysis.py](../src/tshybrid/residual_analysis.py) | Общие расчёты CPU-пилота и [ноутбука](../notebooks/04_residual_analysis.ipynb), включая прогнозы, Ridge, диагностику и метрики |
 | `synthetic.py` | Генерация наблюдений и разложение на известные компоненты для диагностики |
 | `data.py` | Хэширование данных, хронологические splits, train-only scaling, ленивые окна |
 | `evaluation.py` | Потоковые метрики, сохранение Parquet и составляющих гибрида |
