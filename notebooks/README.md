@@ -1,5 +1,14 @@
 # Анализ экспериментов
 
+| Ноутбук | Для чего открыть |
+|---|---|
+| [01_datasets_overview](01_datasets_overview.ipynb) | Сравнить три реальных набора данных |
+| [02_ettm1_analysis](02_ettm1_analysis.ipynb) | Проверить сезонность и остатки ARIMA на ETTm1 |
+| [03_synthetic](03_synthetic.ipynb) | Менять параметры генератора и просматривать компоненты на CPU без весов FM |
+| [analysis_results](analysis_results.ipynb) | Разобрать локальный запуск runner с прогнозами |
+
+Для CPU-пилота используйте [сводку Ridge](../reports/cpu_residuals/summary.csv) и [описание NPZ](../reports/cpu_residuals/REPORT.md). Отдельный ноутбук `04_residual_analysis.ipynb` запланирован. Файлы этого пилота имеют собственный формат.
+
 ## Исследование данных
 
 Начните с `01_datasets_overview.ipynb`: одинаковые проверки для ETTm1, Weather
@@ -23,7 +32,7 @@ train → validation и прогнозы persistence/seasonal naive на validat
 и `outputs/dataset-exploration/ettm1/`, отдельно от результатов моделей.
 Внутри есть `settings.json`, CSV, PNG и вычисленный `findings.md`.
 Измените `CONFIG`, а для ETTm1 также `CHANNEL` и параметры диагностики,
-затем выполните **Run All**. Исходный срез ETTm1 ограничен 57 600 строками,
+затем выполните ячейки анализа. Во втором ноутбуке пропустите `!pip install statsmodels`. При ошибке импорта проверьте [ядро Jupyter](../docs/RUN_GUIDE.md#ноутбуки-и-диагностика-окружения). Исходный срез ETTm1 ограничен 57 600 строками,
 как в benchmark. Частоты взяты из конфигурации; в NPY нет календарных меток
 или физических названий каналов. Метрики простых прогнозов на validation
 не сопоставляйте напрямую с test-метриками другого ноутбука.
@@ -47,7 +56,7 @@ train → validation и прогнозы persistence/seasonal naive на validat
 В VS Code можно открыть файл напрямую и выбрать интерпретатор
 `.venv\Scripts\python.exe`.
 
-Зависимости Jupyter уже установлены в текущем `.venv`. Для нового окружения:
+Установка Jupyter и регистрация ядра в новом окружении
 
 ```powershell
 uv --cache-dir .cache/uv-notebooks pip install --python .venv/Scripts/python.exe -e ".[notebooks]"
@@ -60,7 +69,7 @@ uv --cache-dir .cache/uv-notebooks pip install --python .venv/Scripts/python.exe
 
 - `RUN_ID = None` выбирает последний завершённый полный исходный запуск.
   Smoke-тесты и объединённые отчёты пропускаются. Для фиксированного эксперимента
-  задайте, например, `RUN_ID = "20261031T092812Z-f63e1045"`.
+  укажите имя существующего каталога внутри `outputs/`. Полные прогнозы не входят в Git.
 - `DATASET` и `SEED` выбирают датасет и seed.
 - `HORIZON`, `CHANNEL`, `ORIGIN` выбирают пример прогноза; `None` использует
   наибольший горизонт, первый канал и первое test-окно соответственно.

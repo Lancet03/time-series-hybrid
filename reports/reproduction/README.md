@@ -6,4 +6,4 @@
 
 Он не подтверждает воспроизведение авторского протокола. Актуальный контроль:
 [reproduction_corrected/report.html](../reproduction_corrected/report.html).
-Разбор причины: [PROJECT_DESCRIPTION.md](../../PROJECT_DESCRIPTION.md).
+[Исправленный контроль](../reproduction_corrected/README.md) · [Протокол окон](../../docs/PROTOCOL.md)

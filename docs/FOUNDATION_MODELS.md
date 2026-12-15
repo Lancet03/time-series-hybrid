@@ -1,4 +1,10 @@
-# TimesFM 3 and Chronos-2: ETTm1 zero-shot evaluation
+# Фундаментальные модели
+
+[Основной benchmark](../configs/benchmark.yaml) использует Chronos-Bolt, TimesFM 2.5 и Moirai с [ревизиями весов](../configs/model-lock.json). Для этой серии см. [руководство](RUN_GUIDE.md). Moirai запускается отдельно.
+
+Для Chronos-2 и TimesFM 3 используются [другие ревизии](../configs/model-lock-foundation-latest.json). Конфигурации `foundation_latest_*` на ETTm1 запрашивают CUDA. На CPU доступна [генерация синтетики и диагностика остатков](SYNTHETIC.md) без загрузки весов. Ниже приведён протокол GPU-эксперимента на ETTm1.
+
+## TimesFM 3 and Chronos-2 on ETTm1
 
 Run commands from the `time-series-hybrid` directory in PowerShell.
 These experiments freeze pretrained weights; they do not train or fine-tune either model.
@@ -76,7 +82,7 @@ that selected base. Chronos-2 stays frozen.
 This models ARIMA's errors; it does not explicitly decompose the series into
 a smooth trend and a remainder. For that different hypothesis, a causal
 trend extractor and its own evaluation protocol would be needed. See also
-[ARIMA_CHRONOS.md](ARIMA_CHRONOS.md) for the residual construction.
+[Hybrid models](HYBRID_MODELS.md) for the residual construction.
 
 The full configuration has eight tasks (four models times two horizons).
 It uses the first 57,600 rows of the available ETTm1 file, with 34,560 train,

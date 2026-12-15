@@ -4,7 +4,7 @@
 
 ## Как запустить
 
-Команды выполняются из корня проекта в PowerShell. Генерация работает без GPU и весов моделей. Для полного эксперимента нужны окружение с Chronos-2 и TimesFM 3 и [зафиксированные версии весов](../configs/model-lock-foundation-latest.json). Подготовка окружения описана в [руководстве по FM](FOUNDATION_LATEST_ETTM1.md).
+Команды выполняются из корня проекта в PowerShell. Генерация работает без GPU и весов моделей. Для полного эксперимента нужны окружение с Chronos-2 и TimesFM 3 и [зафиксированные версии весов](../configs/model-lock-foundation-latest.json). Подготовка окружения описана в [руководстве по FM](FOUNDATION_MODELS.md).
 
 ```powershell
 # Проверить разбиения и открыть интерактивный пример
@@ -14,7 +14,10 @@
 # Выгрузить данные отдельно в новый каталог. Для запуска моделей это необязательно
 .\.venv\Scripts\python.exe -m tshybrid generate configs/synthetic.yaml --output outputs/synthetic-inputs
 
-# Быстро сравнить две модели на одном сценарии
+# Короткая проверка без весов FM
+.\.venv\Scripts\python.exe -m tshybrid run configs/synthetic.yaml --datasets sine_noise --models seasonal_naive dlinear
+
+# Сравнение с гибридом требует Chronos-2
 .\.venv\Scripts\python.exe -m tshybrid run configs/synthetic.yaml --datasets sine_noise --models seasonal_naive seasonal_chronos2
 
 # Выполнить все 180 задач
@@ -24,10 +27,21 @@
 .\.venv\Scripts\python.exe scripts/synthetic_study.py --out outputs/trend-control
 
 # Проверить результаты и построить таблицы и рисунок. Указать каталог нужного запуска
-.\.venv\Scripts\python.exe scripts/synthetic_study.py --run outputs/synthetic/20261214T201148Z-4f1fe69a --out outputs/synthetic-summary
+.\.venv\Scripts\python.exe scripts/synthetic_study.py --run "outputs/synthetic/<run-id>" --out outputs/synthetic-summary
 ```
 
 Команда `run` сама подключает зависимости гибрида. Например, для сезонного гибрида с Chronos-2 дополнительно запускаются сезонная база и прямой Chronos-2. Итоговый скрипт использует matplotlib из набора зависимостей `plots`.
+
+## Исследование остатков на CPU
+
+[Скрипт](../scripts/cpu_residuals.py) запускается независимо от YAML и весов FM. Факторы заданы в `SCENARIOS`. При повторном запуске он обновляет локальные архивы и две CSV в Git.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/cpu_residuals.py
+.\.venv\Scripts\python.exe -m pytest -q tests/test_cpu_residuals.py tests/test_synthetic.py
+```
+
+На 120 рядах сравниваются ARIMA(2,0,0), Seasonal Naive, их коррекции Ridge и прямая Ridge. Диагностика на train включает дисперсию, ACF, ADF и KPSS. Файлы `outputs/cpu-residuals/*.npz` содержат наблюдения, ошибки, прогнозы и поправки. Для анализа без перезапуска доступны [сводка](../reports/cpu_residuals/summary.csv), [отдельные реализации](../reports/cpu_residuals/replicates.csv) и [выводы](../reports/cpu_residuals/REPORT.md).
 
 ## Организация данных
 
@@ -38,7 +52,7 @@
 
 ## Добавление сценария
 
-Пример отдельного файла `configs/synthetic_custom.yaml`. Наследование сохраняет модели и протокол. Список датасетов заменяется целиком.
+Для своего сценария создайте рядом с `synthetic.yaml` файл `synthetic_custom.yaml` по образцу ниже. Наследование сохраняет модели и протокол. Список датасетов заменяется целиком.
 
 ```yaml
 extends: synthetic.yaml

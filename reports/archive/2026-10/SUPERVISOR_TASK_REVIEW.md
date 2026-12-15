@@ -5,8 +5,8 @@
 Состояние: **26 октября 2026 года**.
 
 Этот документ отделяет написанный код, реально выполненные эксперименты и
-пока не выполненные научные проверки. Команды находятся в [RUN_GUIDE.md](RUN_GUIDE.md),
-разбор реализации — в [PROJECT_DESCRIPTION.md](PROJECT_DESCRIPTION.md).
+пока не выполненные научные проверки. Команды находятся в [RUN_GUIDE.md](../../../docs/RUN_GUIDE.md),
+разбор реализации — в [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).
 
 ## 1. Что требовалось
 
@@ -64,9 +64,9 @@
 полученной точности. Для каждого H берутся 16 validation и 16 test origins,
 равномерно распределённых по доступным позициям. Это не все окна test.
 
-Подготовка и выбор явно находятся в [configs/hybrid_core.yaml](configs/hybrid_core.yaml),
-[configs/hybrid_moirai.yaml](configs/hybrid_moirai.yaml), а фактический вход — в
-[reports/hybrid_study/datasets.csv](reports/hybrid_study/datasets.csv).
+Подготовка и выбор явно находятся в `configs/hybrid_core.yaml`,
+`configs/hybrid_moirai.yaml`, а фактический вход — в
+[reports/hybrid_study/datasets.csv](../../../reports/hybrid_study/datasets.csv).
 
 ### 3.3. Чего не хватает в выборе данных
 
@@ -83,7 +83,7 @@
 
 ### 4.1. Статистические baseline
 
-Реализация — [src/tshybrid/models/statistical.py](src/tshybrid/models/statistical.py).
+Реализация — исторический `statistical.py`. Сейчас см. [AR](../../../src/tshybrid/models/ar.py) и [ARIMA](../../../src/tshybrid/models/arima.py).
 
 - LastValue и SeasonalNaive дают простые контрольные уровни.
 - AR использует лаговую регрессию; в первом пилоте сравниваются порядки 16/32.
@@ -124,7 +124,7 @@ standalone базе и гибриду.
 
 ### 5.1. Реализовано и проверено
 
-В [models/neural.py](src/tshybrid/models/neural.py) реализованы DLinear, affine RevIN,
+В [models/neural.py](../../../src/tshybrid/models/neural.py) реализованы DLinear, affine RevIN,
 Adam/MSE, ленивое обучение и восстановление лучшего validation checkpoint.
 Численный forward дополнительно проверяется против соседнего HN-MVTS при наличии исходников.
 Гиперсеть HN-MVTS в новый проект не переносилась: для начала используется DLinear baseline.
@@ -150,8 +150,8 @@ Adam/MSE, ленивое обучение и восстановление луч
 | Наш test MSE | 0.270279640964054 |
 | Разница | примерно -7.253 × 10⁻⁹ |
 
-Артефакты: [исправленный контроль](reports/reproduction_corrected/report.html),
-[сравнение с эталоном](reports/reproduction_corrected/comparison.csv).
+Артефакты: [исправленный контроль](../../../reports/reproduction_corrected/report.html),
+[сравнение с эталоном](../../../reports/reproduction_corrected/comparison.csv).
 Ранний результат `0.270063` на усечённой сетке не используется как подтверждение репликации.
 Общие гибридные прогоны использовали `common`, их окна и результаты не изменились.
 
@@ -188,8 +188,8 @@ seed на всех наборах и горизонтах.
 | Moirai 1.1 Small | `Salesforce/moirai-1.1-R-small` | Среднее 100 samples |
 
 Веса настоящие, загружаются официальными библиотеками, переведены в eval и
-заморожены. В [configs/model-lock.json](configs/model-lock.json) закреплены SHA.
-Адаптеры находятся в [models/foundation.py](src/tshybrid/models/foundation.py).
+заморожены. В [configs/model-lock.json](../../../configs/model-lock.json) закреплены SHA.
+Адаптеры находятся в [models/foundation.py](../../../src/tshybrid/models/foundation.py).
 
 Модели работают поканально, без future covariates и без fine-tuning. Для H=96 у
 Chronos-Bolt явно разрешён rollout сверх native H=64.
@@ -212,7 +212,7 @@ Chronos-Bolt явно разрешён rollout сверх native H=64.
 
 ## 7. Простой гибрид: что сделано
 
-Реализация — [models/hybrid.py](src/tshybrid/models/hybrid.py) и `ARIMA.components()`.
+Реализация — [models/hybrid.py](../../../src/tshybrid/models/hybrid.py) и `ARIMA.components()`.
 
 Для каждого origin:
 
@@ -246,7 +246,7 @@ FM на исходном ряде получает 336 значений, FM ос
 
 Исходные расширенные прогоны — `20261026T183514Z-f78629b8` и
 `20261026T184059Z-cd8a44b0`. Их конфиги, snapshots кода и метаданные скопированы
-в [provenance отчёта](reports/hybrid_study/provenance/).
+в [provenance отчёта](../../../reports/hybrid_study/provenance/).
 
 ### 8.2. Основной результат
 
@@ -258,8 +258,8 @@ FM на исходном ряде получает 336 значений, FM ос
 контексту, локальной базе и подвыборке origins. Оно не доказывает бесполезность
 любого остаточного моделирования и не подтверждает преимущество нашего метода.
 
-Полная таблица — [comparisons.csv](reports/hybrid_study/comparisons.csv),
-визуальный разбор — [report.html](reports/hybrid_study/report.html).
+Полная таблица — [comparisons.csv](../../../reports/hybrid_study/comparisons.csv),
+визуальный разбор — [report.html](../../../reports/hybrid_study/report.html).
 
 ### 8.3. Выбросы Moirai
 
@@ -273,8 +273,8 @@ FM на исходном ряде получает 336 значений, FM ос
 Медиана вычислена отдельно из сохранённой q0.5 и помечена как post-hoc диагностика.
 Проверка сложения компонентов не выявила ошибку переноса mean к поправке.
 
-См. [moirai_point_diagnostics.csv](reports/hybrid_study/moirai_point_diagnostics.csv)
-и [largest_errors.csv](reports/hybrid_study/largest_errors.csv).
+См. [moirai_point_diagnostics.csv](../../../reports/hybrid_study/moirai_point_diagnostics.csv)
+и [largest_errors.csv](../../../reports/hybrid_study/largest_errors.csv).
 Пока нельзя по одному seed установить общую sampling-устойчивость Moirai.
 
 ### 8.4. Чего результаты не доказывают
